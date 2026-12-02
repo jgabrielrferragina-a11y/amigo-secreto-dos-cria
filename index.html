@@ -31,11 +31,6 @@
       </p>
 
       <div class="controls-bar">
-        <div class="progress-pill" id="progress-pill" aria-live="polite">
-          <span class="progress-dot"></span>
-          <span id="progress-text">0 / 6 crias já tiraram</span>
-        </div>
-
         <div class="action-pills">
           <button
             type="button"
@@ -45,14 +40,6 @@
             title="Som ligado"
           >
             🔊 Som
-          </button>
-          <button
-            type="button"
-            class="icon-btn icon-btn--danger"
-            id="reset-btn"
-            title="Reiniciar sorteio"
-          >
-            🔄 Reiniciar
           </button>
         </div>
       </div>
@@ -66,23 +53,11 @@
             Quem é tu, cria? Seleciona teu nome:
           </h2>
           <p class="section-hint">
-            Cada cria clica no próprio nome, gira a roleta e passa o celular pro próximo sem dar pala.
+            Clica no teu nome, gira a roleta e guarda o segredo na disciplina.
           </p>
-          <p id="remaining-summary" class="remaining-summary" aria-live="polite"></p>
         </div>
 
         <div id="participants-grid" class="participants-grid" role="list"></div>
-
-        <div id="all-done-banner" class="all-done-banner" hidden>
-          <div class="all-done-icon">🏆🔥</div>
-          <h3>Todo mundo já tirou seu amigo secreto!</h3>
-          <p>
-            Agora é só segurar a língua, comprar o presente da firma e chegar no rolê com moral.
-          </p>
-          <button type="button" id="restart-all-btn" class="primary-btn">
-            Fazer novo sorteio
-          </button>
-        </div>
       </section>
 
       <!-- ETAPA 2: Roleta -->
@@ -166,7 +141,7 @@
       </p>
 
       <button type="button" id="confirm-btn" class="primary-btn primary-btn--full">
-        Anotei! Esconder e passar pro próximo cria
+        Anotei! Esconder resultado
       </button>
     </div>
   </div>

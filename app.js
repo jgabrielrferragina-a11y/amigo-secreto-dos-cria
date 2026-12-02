@@ -192,12 +192,6 @@
       if (Array.isArray(data.drawn)) {
         useServerApi = true;
         state.drawn = data.drawn;
-        renderParticipants();
-        setInterval(() => {
-          if (!stepSelect.hidden) {
-            syncStateFromServer();
-          }
-        }, 3000);
       }
     } catch {
       // Hospedagem estática (ex: GitHub Pages): segue normalmente com localStorage
@@ -209,9 +203,6 @@
   const stepSelect = document.getElementById('step-select');
   const stepSpin = document.getElementById('step-spin');
   const participantsGrid = document.getElementById('participants-grid');
-  const allDoneBanner = document.getElementById('all-done-banner');
-  const progressText = document.getElementById('progress-text');
-  const remainingSummaryEl = document.getElementById('remaining-summary');
   const currentUserNameEl = document.getElementById('current-user-name');
   const spinGreetingNameEl = document.getElementById('spin-greeting-name');
   const changeUserBtn = document.getElementById('change-user-btn');
@@ -225,8 +216,6 @@
   const revealPhraseEl = document.getElementById('reveal-phrase');
   const confirmBtn = document.getElementById('confirm-btn');
   const muteBtn = document.getElementById('mute-btn');
-  const resetBtn = document.getElementById('reset-btn');
-  const restartAllBtn = document.getElementById('restart-all-btn');
 
   // Áudio Web API (opcional e seguro)
   let audioCtx = null;
@@ -456,15 +445,12 @@
 
   function renderParticipants() {
     participantsGrid.innerHTML = '';
-    const drawnSet = new Set(state.drawn);
 
     PARTICIPANTS.forEach((p) => {
-      const alreadyDrawn = drawnSet.has(p.id);
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'cria-card';
       btn.style.setProperty('--card-accent', p.color);
-      btn.disabled = alreadyDrawn;
       btn.setAttribute('role', 'listitem');
 
       const initials = p.name
@@ -478,29 +464,14 @@
         <span class="cria-avatar">${initials}</span>
         <span class="cria-info">
           <span class="cria-card-name">${p.name}</span>
-          <span class="cria-card-status">${alreadyDrawn ? 'Já tirou ✓' : 'Falta tirar'}</span>
+          <span class="cria-card-status">Toque para sortear</span>
         </span>
-        <span class="cria-arrow" aria-hidden="true">${alreadyDrawn ? '🔒' : '→'}</span>
+        <span class="cria-arrow" aria-hidden="true">→</span>
       `;
 
-      if (!alreadyDrawn) {
-        btn.addEventListener('click', () => selectParticipant(p));
-      }
-
+      btn.addEventListener('click', () => selectParticipant(p));
       participantsGrid.appendChild(btn);
     });
-
-    const total = PARTICIPANTS.length;
-    const count = state.drawn.length;
-    const missing = PARTICIPANTS.filter((p) => !drawnSet.has(p.id));
-    progressText.textContent = `Já tiraram: ${count} • Faltam: ${missing.length}`;
-    if (remainingSummaryEl) {
-      remainingSummaryEl.textContent =
-        missing.length > 0
-          ? `Faltam tirar: ${missing.map((p) => p.name).join(', ')}`
-          : 'Todos os crias já tiraram!';
-    }
-    allDoneBanner.hidden = count < total;
   }
 
   function selectParticipant(participant) {
@@ -695,8 +666,6 @@
   hubSpinBtn.addEventListener('click', spinWheel);
   confirmBtn.addEventListener('click', confirmReveal);
   muteBtn.addEventListener('click', toggleMute);
-  resetBtn.addEventListener('click', resetDraw);
-  restartAllBtn.addEventListener('click', resetDraw);
 
   window.addEventListener('resize', () => {
     resizeConfettiCanvas();

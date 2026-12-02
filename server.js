@@ -163,11 +163,10 @@ const server = http.createServer(async (req, res) => {
       if (!PARTICIPANT_IDS.includes(id)) {
         return sendJson(res, 400, { error: 'Participante inválido' });
       }
-      if (state.drawn.includes(id)) {
-        return sendJson(res, 409, { error: 'Esse cria já tirou', drawn: state.drawn });
+      if (!state.drawn.includes(id)) {
+        state.drawn.push(id);
+        saveState(state);
       }
-      state.drawn.push(id);
-      saveState(state);
       return sendJson(res, 200, { targetId: state.pairings[id], drawn: state.drawn });
     } catch (err) {
       return sendJson(res, 400, { error: err.message });
