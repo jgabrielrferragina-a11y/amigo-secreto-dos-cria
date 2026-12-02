@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amigo Secreto dos Cria</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bangers&family=Outfit:wght@400;600;700;800&family=Syne:wght@700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="bg-glow bg-glow--gold" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow--magenta" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow--emerald" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="badge-row">
+        <span class="edition-badge">🎄 EDIÇÃO FAVELA • 2026</span>
+      </div>
+
+      <h1 class="main-title">AMIGO SECRETO DOS CRIA</h1>
+      <p class="subtitle">
+        Escolhe teu nome, gira a roleta e guarda o segredo na disciplina
+      </p>
+
+      <div class="controls-bar">
+        <div class="progress-pill" id="progress-pill" aria-live="polite">
+          <span class="progress-dot"></span>
+          <span id="progress-text">0 / 6 crias já tiraram</span>
+        </div>
+
+        <div class="action-pills">
+          <button
+            type="button"
+            class="icon-btn"
+            id="mute-btn"
+            aria-label="Silenciar efeitos sonoros"
+            title="Som ligado"
+          >
+            🔊 Som
+          </button>
+          <button
+            type="button"
+            class="icon-btn icon-btn--danger"
+            id="reset-btn"
+            title="Reiniciar sorteio"
+          >
+            🔄 Reiniciar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- ETAPA 1: Seleção de Nome -->
+      <section id="step-select" class="stage stage--select" aria-labelledby="select-heading">
+        <div class="section-header">
+          <h2 id="select-heading" class="section-title">
+            Quem é tu, cria? Seleciona teu nome:
+          </h2>
+          <p class="section-hint">
+            Cada cria clica no próprio nome, gira a roleta e passa o celular pro próximo sem dar pala.
+          </p>
+          <p id="remaining-summary" class="remaining-summary" aria-live="polite"></p>
+        </div>
+
+        <div id="participants-grid" class="participants-grid" role="list"></div>
+
+        <div id="all-done-banner" class="all-done-banner" hidden>
+          <div class="all-done-icon">🏆🔥</div>
+          <h3>Todo mundo já tirou seu amigo secreto!</h3>
+          <p>
+            Agora é só segurar a língua, comprar o presente da firma e chegar no rolê com moral.
+          </p>
+          <button type="button" id="restart-all-btn" class="primary-btn">
+            Fazer novo sorteio
+          </button>
+        </div>
+      </section>
+
+      <!-- ETAPA 2: Roleta -->
+      <section id="step-spin" class="stage stage--spin" hidden aria-labelledby="spin-heading">
+        <div class="spin-header">
+          <div class="current-cria-pill">
+            <span class="cria-label">Jogando como:</span>
+            <strong id="current-user-name" class="cria-name">Cria</strong>
+          </div>
+          <button type="button" id="change-user-btn" class="secondary-btn">
+            ← Trocar nome
+          </button>
+        </div>
+
+        <h2 id="spin-heading" class="spin-title">
+          Salve, <span id="spin-greeting-name">Cria</span>! Bora girar a roleta
+        </h2>
+
+        <div class="wheel-stage">
+          <div class="wheel-pointer" aria-hidden="true">
+            <svg viewBox="0 0 40 48" width="40" height="48">
+              <defs>
+                <linearGradient id="pointerGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ffe066" />
+                  <stop offset="100%" stop-color="#fb5607" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M20 46 L4 10 Q2 4 8 4 L32 4 Q38 4 36 10 Z"
+                fill="url(#pointerGrad)"
+                stroke="#0d0b14"
+                stroke-width="3"
+              />
+            </svg>
+          </div>
+
+          <div class="wheel-ring" id="wheel-ring">
+            <canvas id="wheel-canvas" width="420" height="420" aria-label="Roleta do Amigo Secreto"></canvas>
+            <button
+              type="button"
+              id="hub-spin-btn"
+              class="wheel-hub"
+              aria-label="Girar a roleta"
+            >
+              <span>CRIA</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="spin-actions">
+          <button type="button" id="spin-btn" class="primary-btn primary-btn--lg">
+            🎲 GIRAR A ROLETA
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL DE REVELAÇÃO -->
+  <div
+    id="reveal-modal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="reveal-name"
+    hidden
+  >
+    <div class="modal-card">
+      <div class="modal-confetti-tag">🎉 SORTEADO NA DISCIPLINA</div>
+      <p class="modal-eyebrow">🔥 TEU AMIGO SECRETO É:</p>
+      <h2 id="reveal-name" class="reveal-name">Nome</h2>
+
+      <div class="phrase-box">
+        <span class="phrase-quote" aria-hidden="true">“</span>
+        <p id="reveal-phrase" class="reveal-phrase">frase</p>
+        <span class="phrase-quote phrase-quote--end" aria-hidden="true">”</span>
+      </div>
+
+      <p class="modal-warning">
+        👀 Decorou o nome e a resenha? Esconde a tela antes de passar pro próximo!
+      </p>
+
+      <button type="button" id="confirm-btn" class="primary-btn primary-btn--full">
+        Anotei! Esconder e passar pro próximo cria
+      </button>
+    </div>
+  </div>
+
+  <!-- Silhueta do Morro / Favela -->
+  <footer class="morro-footer" aria-hidden="true">
+    <svg
+      class="morro-svg"
+      viewBox="0 0 1440 180"
+      preserveAspectRatio="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M0,180 L0,130 L45,130 L45,105 L85,105 L85,120 L115,120 L115,88 L165,88 L165,112 L205,112 L205,72 L255,72 L255,95 L295,95 L295,60 L345,60 L345,86 L390,86 L390,115 L440,115 L440,80 L495,80 L495,104 L545,104 L545,65 L605,65 L605,92 L650,92 L650,122 L710,122 L710,75 L765,75 L765,98 L820,98 L820,55 L880,55 L880,88 L930,88 L930,114 L985,114 L985,78 L1045,78 L1045,102 L1100,102 L1100,68 L1160,68 L1160,95 L1215,95 L1215,125 L1270,125 L1270,84 L1330,84 L1330,110 L1385,110 L1385,92 L1440,92 L1440,180 Z"
+        fill="rgba(10, 8, 16, 0.85)"
+      />
+      <!-- Janelinhas acesas no morro -->
+      <g fill="#ffb703" opacity="0.65">
+        <rect x="60" y="114" width="8" height="10" rx="1" />
+        <rect x="132" y="98" width="10" height="10" rx="1" />
+        <rect x="220" y="84" width="9" height="10" rx="1" />
+        <rect x="315" y="72" width="10" height="10" rx="1" />
+        <rect x="462" y="92" width="8" height="10" rx="1" />
+        <rect x="565" y="78" width="10" height="10" rx="1" />
+        <rect x="730" y="88" width="9" height="10" rx="1" />
+        <rect x="842" y="68" width="10" height="10" rx="1" />
+        <rect x="1005" y="90" width="9" height="10" rx="1" />
+        <rect x="1125" y="82" width="10" height="10" rx="1" />
+        <rect x="1295" y="96" width="9" height="10" rx="1" />
+      </g>
+      <g fill="#00f5a0" opacity="0.45">
+        <rect x="236" y="84" width="7" height="10" rx="1" />
+        <rect x="582" y="78" width="7" height="10" rx="1" />
+        <rect x="858" y="68" width="7" height="10" rx="1" />
+        <rect x="1142" y="82" width="7" height="10" rx="1" />
+      </g>
+    </svg>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
